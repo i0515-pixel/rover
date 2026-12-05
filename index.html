@@ -102,6 +102,10 @@
                         <span class="w-5 h-2 bg-purple-600 border border-white rounded-full inline-block shadow-sm"></span>
                         <span>빙글빙글 회전하는 힘</span>
                     </div>
+                    <div class="flex items-center gap-1.5 font-black text-slate-600">
+                        <span class="text-xs">💥</span>
+                        <span>서로 부딪혀 사라지는 힘</span>
+                    </div>
                 </div>
 
                 <!-- 캔버스 우측 상단 상태 배지 -->
@@ -117,22 +121,31 @@
                     <span id="speedLabel" class="text-xs font-bold text-blue-600 w-8 text-right">보통</span>
                 </div>
 
-                <!-- 🔍 선택한 바퀴 확대 돋보기(Zoom-in) 창 -->
-                <div id="wheelZoomCard" class="hidden absolute bottom-2.5 right-2.5 w-52 bg-white/95 backdrop-blur-md border-2 border-amber-400 rounded-2xl p-2.5 shadow-xl z-20">
+                <!-- 🔍 선택한 바퀴 확대 돋보기(Zoom-in) & 출력(%) 조절 창 -->
+                <div id="wheelZoomCard" class="hidden absolute bottom-2.5 right-2.5 w-64 bg-white/95 backdrop-blur-md border-2 border-amber-400 rounded-2xl p-2.5 shadow-xl z-20">
                     <div class="flex items-center justify-between mb-1">
                         <span id="zoomWheelTitle" class="text-xs font-black text-amber-900">🔍 앞 왼쪽 (FL) 돋보기</span>
                         <button onclick="closeWheelZoom()" class="text-slate-400 hover:text-slate-700 text-xs font-black px-1">✕</button>
                     </div>
                     <div class="flex items-center gap-2.5">
-                        <canvas id="zoomCanvas" width="76" height="92" class="bg-slate-100 rounded-xl border border-slate-200 shrink-0"></canvas>
-                        <div class="text-[11px] leading-snug space-y-1">
-                            <p id="zoomStateText" class="font-black text-emerald-700">⬆️ 앞으로 회전 중</p>
-                            <p id="zoomForceText" class="text-slate-600 font-medium">기울어진 롤러가 바닥을 밀어 <strong>오른쪽 앞(↗)</strong> 힘을 만들어요!</p>
+                        <canvas id="zoomCanvas" width="72" height="84" class="bg-slate-100 rounded-xl border border-slate-200 shrink-0"></canvas>
+                        <div class="text-[11px] leading-snug space-y-1 flex-1">
+                            <p id="zoomStateText" class="font-black text-emerald-700">⬆️ 앞으로 +50%</p>
+                            <p id="zoomForceText" class="text-slate-600 font-medium">기울어진 롤러가 <strong>오른쪽 앞(↗)</strong> 힘을 만들어요!</p>
                         </div>
                     </div>
-                    <p class="mt-1.5 pt-1 border-t border-amber-100 text-[10px] text-amber-800 font-bold text-center">
-                        💡 로봇의 바퀴를 클릭하면 방향이 바뀌어요!
-                    </p>
+                    <!-- 출력(%) 미세 조절 슬라이더 (최대 50% 기준) -->
+                    <div class="mt-2 pt-1.5 border-t border-amber-200 bg-amber-50/80 rounded-xl px-2 py-1.5">
+                        <div class="flex items-center justify-between text-[11px] font-black text-amber-950 mb-1">
+                            <span>⚡ 모터 출력 조절</span>
+                            <span id="zoomPowerBadge" class="bg-amber-500 text-white px-1.5 py-0.5 rounded">+50%</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="adjustSelectedWheelPower(-5)" class="btn-press bg-white border border-amber-300 text-amber-900 font-black w-6 h-6 rounded-lg text-xs flex items-center justify-center shadow-sm">-5</button>
+                            <input type="range" id="wheelPowerSlider" min="-50" max="50" step="5" value="50" class="flex-1 accent-amber-600 cursor-pointer">
+                            <button onclick="adjustSelectedWheelPower(5)" class="btn-press bg-white border border-amber-300 text-amber-900 font-black w-6 h-6 rounded-lg text-xs flex items-center justify-center shadow-sm">+5</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -201,11 +214,10 @@
                             로봇의 바퀴 4개를 직접 눌러 알아보세요!
                         </h2>
                         <p class="text-xs text-amber-900 font-medium leading-relaxed mt-0.5">
-                            왼쪽 화면 속 <strong>바퀴(FL, FR, RL, RR)</strong>를 클릭할 때마다
-                            <span class="inline-block bg-emerald-100 text-emerald-800 font-bold px-1.5 rounded">앞으로 ⬆️</span> →
-                            <span class="inline-block bg-rose-100 text-rose-800 font-bold px-1.5 rounded">뒤로 ⬇️</span> →
-                            <span class="inline-block bg-slate-200 text-slate-800 font-bold px-1.5 rounded">정지 ⏹️</span>
-                            순서로 바뀌며 돋보기 창이 열려요!
+                            바퀴(FL, FR, RL, RR)를 클릭하면
+                            <span class="inline-block bg-emerald-100 text-emerald-800 font-bold px-1.5 rounded">앞(+50%)</span> →
+                            <span class="inline-block bg-rose-100 text-rose-800 font-bold px-1.5 rounded">뒤(-50%)</span> →
+                            <span class="inline-block bg-slate-200 text-slate-800 font-bold px-1.5 rounded">정지(0%)</span>로 바뀌고, 돋보기에서 <strong>출력(%)</strong>을 미세 조절할 수 있어요!
                         </p>
                     </div>
                 </div>
@@ -231,50 +243,65 @@
 
                     <div class="grid grid-cols-2 gap-1.5">
                         <!-- 전진 -->
-                        <button onclick="applyPreset(1, 1, 1, 1)" class="btn-press bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
-                            <span>⬆️</span> 앞으로 직진
+                        <button onclick="applyPreset(50, 50, 50, 50)" class="btn-press bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                            <span>⬆️</span> 앞으로 직진 (50%)
                         </button>
                         <!-- 후진 -->
-                        <button onclick="applyPreset(-1, -1, -1, -1)" class="btn-press bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
-                            <span>⬇️</span> 뒤로 후진
+                        <button onclick="applyPreset(-50, -50, -50, -50)" class="btn-press bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                            <span>⬇️</span> 뒤로 후진 (50%)
                         </button>
                         <!-- 왼쪽 게걸음 -->
-                        <button onclick="applyPreset(-1, 1, 1, -1)" class="btn-press bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <button onclick="applyPreset(-50, 50, 50, -50)" class="btn-press bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <span>⬅️</span> 왼쪽 게걸음
                         </button>
                         <!-- 오른쪽 게걸음 -->
-                        <button onclick="applyPreset(1, -1, -1, 1)" class="btn-press bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <button onclick="applyPreset(50, -50, -50, 50)" class="btn-press bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <span>➡️</span> 오른쪽 게걸음
                         </button>
                         <!-- 왼쪽 앞 대각선 -->
-                        <button onclick="applyPreset(0, 1, 1, 0)" class="btn-press bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <button onclick="applyPreset(0, 50, 50, 0)" class="btn-press bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <span>↖️</span> 왼쪽 앞 대각선
                         </button>
                         <!-- 오른쪽 앞 대각선 -->
-                        <button onclick="applyPreset(1, 0, 0, 1)" class="btn-press bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <button onclick="applyPreset(50, 0, 0, 50)" class="btn-press bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <span>↗️</span> 오른쪽 앞 대각선
                         </button>
                         <!-- 왼쪽 뒤 대각선 -->
-                        <button onclick="applyPreset(-1, 0, 0, -1)" class="btn-press bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <button onclick="applyPreset(-50, 0, 0, -50)" class="btn-press bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <span>↙️</span> 왼쪽 뒤 대각선
                         </button>
                         <!-- 오른쪽 뒤 대각선 -->
-                        <button onclick="applyPreset(0, -1, -1, 0)" class="btn-press bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <button onclick="applyPreset(0, -50, -50, 0)" class="btn-press bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <span>↘️</span> 오른쪽 뒤 대각선
                         </button>
                         <!-- 반시계방향 회전 -->
-                        <button onclick="applyPreset(-1, 1, -1, 1)" class="btn-press bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <button onclick="applyPreset(-50, 50, -50, 50)" class="btn-press bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <span>🔃</span> 반시계 제자리 회전
                         </button>
                         <!-- 시계방향 회전 -->
-                        <button onclick="applyPreset(1, -1, 1, -1)" class="btn-press bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
+                        <button onclick="applyPreset(50, -50, 50, -50)" class="btn-press bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 font-bold py-2 px-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
                             <span>🔄</span> 시계 제자리 회전
                         </button>
+                    </div>
+
+                    <!-- 🔧 쏠림 수리공 미션 버튼 영역 -->
+                    <div class="mt-2 pt-2 border-t border-slate-200">
+                        <p class="text-[11px] font-black text-rose-700 mb-1 flex items-center gap-1">
+                            <span>🔧</span> 쏠림 수리공 미션 (약한 바퀴를 찾아 50%로 고쳐보세요!)
+                        </p>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="startDriftMission('forward')" class="btn-press bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 font-bold py-1.5 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1 shadow-sm">
+                                <span>⚠️</span> 직진 쏠림 수리하기
+                            </button>
+                            <button onclick="startDriftMission('strafe')" class="btn-press bg-orange-50 hover:bg-orange-100 border border-orange-300 text-orange-900 font-bold py-1.5 px-2 rounded-xl text-[11px] flex items-center justify-center gap-1 shadow-sm">
+                                <span>🦀</span> 게걸음 쏠림 수리하기
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <!-- 전체 정지 버튼 -->
-                <button onclick="applyPreset(0, 0, 0, 0)" class="btn-press w-full mt-2 bg-rose-500 hover:bg-rose-600 text-white font-black py-2 rounded-xl text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5">
+                <button onclick="applyPreset(0, 0, 0, 0)" class="btn-press w-full mt-2 bg-slate-700 hover:bg-slate-800 text-white font-black py-2 rounded-xl text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5">
                     <span>🛑</span> 모든 바퀴 정지하기
                 </button>
             </div>
@@ -300,12 +327,12 @@
 
                 <div class="bg-blue-50 p-3.5 rounded-2xl border border-blue-200">
                     <p class="font-black text-blue-900 mb-1">2. 줄다리기처럼 힘을 합쳐요!</p>
-                    <p>한 친구는 <strong>오른쪽 위(↗)</strong>로, 다른 친구는 <strong>오른쪽 아래(↘)</strong>로 똑같은 힘으로 줄을 당기면 어떻게 될까요? 위아래 힘은 서로 부딪혀 사라지고, 결국 <strong>정면 오른쪽(➡️)</strong>으로 움직이게 된답니다!</p>
+                    <p>한 친구는 <strong>오른쪽 위(↗)</strong>로, 다른 친구는 <strong>오른쪽 아래(↘)</strong>로 똑같은 힘으로 줄을 당기면 어떻게 될까요? 위아래 힘은 서로 부딪혀 사라지고(💥 팡!), 결국 <strong>정면 오른쪽(➡️)</strong>으로 움직이게 된답니다!</p>
                 </div>
 
                 <div class="bg-rose-50 p-3.5 rounded-2xl border border-rose-200">
-                    <p class="font-black text-rose-900 mb-1">3. 화살표를 유심히 관찰해 보세요!</p>
-                    <p>시뮬레이터에서 <strong>주황색 화살표(각 바퀴의 힘)</strong>들이 어느 쪽을 가리키는지 보면, 가운데 <strong>커다란 빨간색 화살표(로봇이 가는 길)</strong>가 왜 그쪽으로 생기는지 바로 알 수 있어요!</p>
+                    <p class="font-black text-rose-900 mb-1">3. 한쪽으로 쏠릴 땐 '쇼핑카트'를 떠올려요!</p>
+                    <p>바퀴 하나가 뻑뻑한 쇼핑카트를 밀면 <strong>느린(약한) 바퀴 쪽으로 카트가 휘어져요!</strong> 로봇이 오른쪽으로 휘면 오른쪽 바퀴의 출력(%)이 약하다는 뜻이니, 해당 바퀴를 눌러 출력을 50%로 높여주세요!</p>
                 </div>
             </div>
 
@@ -403,7 +430,7 @@
             updateStatusBadge();
         };
 
-        // 4개 바퀴의 회전 상태 (-1: 후진, 0: 정지, 1: 전진)
+        // 4개 바퀴의 출력 상태 (-50% ~ +50%, 0: 정지)
         const wheelState = {
             FL: 0, // 앞 왼쪽 (Front Left)
             FR: 0, // 앞 오른쪽 (Front Right)
@@ -413,6 +440,9 @@
 
         // 선택된 바퀴 돋보기 상태
         let selectedWheelKey = null;
+
+        // 쏠림 수리 미션 목표 지점 상태
+        let missionTarget = null; // { x, y, type, weakWheel }
 
         // 로봇의 위치, 각도, 바퀴 애니메이션 위상
         const robot = {
@@ -446,20 +476,33 @@
         }
 
         /**
-         * 로봇을 캔버스 중앙으로 리셋
+         * 로봇을 캔버스 중앙(또는 미션 출발점)으로 리셋
          */
         window.resetRobotPosition = function resetRobotPosition() {
             const rect = container.getBoundingClientRect();
-            robot.x = rect.width / 2;
-            robot.y = rect.height / 2;
+            if (missionTarget && missionTarget.type === 'forward') {
+                robot.x = rect.width / 2;
+                robot.y = rect.height - 95;
+                missionTarget.x = rect.width / 2;
+                missionTarget.y = 58;
+            } else if (missionTarget && missionTarget.type === 'strafe') {
+                robot.x = 110;
+                robot.y = rect.height / 2;
+                missionTarget.x = rect.width - 85;
+                missionTarget.y = rect.height / 2;
+            } else {
+                robot.x = rect.width / 2;
+                robot.y = rect.height / 2;
+            }
             robot.angle = 0;
             trailPoints = [];
         };
 
         /**
-         * 프리셋 한 번에 적용
+         * 프리셋 한 번에 적용 (-50 ~ +50)
          */
         window.applyPreset = function applyPreset(fl, fr, rl, rr) {
+            missionTarget = null;
             wheelState.FL = fl;
             wheelState.FR = fr;
             wheelState.RL = rl;
@@ -468,6 +511,47 @@
             if (selectedWheelKey) {
                 updateWheelZoomCard(selectedWheelKey);
             }
+            window.triggerPreviewPhase();
+        };
+
+        /**
+         * 🔧 쏠림 수리공 미션 시작
+         */
+        window.startDriftMission = function startDriftMission(type) {
+            const rect = container.getBoundingClientRect();
+            const wheels = ['FL', 'FR', 'RL', 'RR'];
+            const weakWheel = wheels[Math.floor(Math.random() * wheels.length)];
+
+            if (type === 'forward') {
+                wheelState.FL = 50;
+                wheelState.FR = 50;
+                wheelState.RL = 50;
+                wheelState.RR = 50;
+                wheelState[weakWheel] = 25; // 한쪽 바퀴 출력을 25%로 약화
+                missionTarget = {
+                    type: 'forward',
+                    weakWheel,
+                    x: rect.width / 2,
+                    y: 58
+                };
+            } else {
+                // 오른쪽 게걸음 기준
+                wheelState.FL = 50;
+                wheelState.FR = -50;
+                wheelState.RL = -50;
+                wheelState.RR = 50;
+                wheelState[weakWheel] = wheelState[weakWheel] > 0 ? 25 : -25;
+                missionTarget = {
+                    type: 'strafe',
+                    weakWheel,
+                    x: rect.width - 85,
+                    y: rect.height / 2
+                };
+            }
+
+            window.resetRobotPosition();
+            updateWheelZoomCard(weakWheel);
+            updateExplanation();
             window.triggerPreviewPhase();
         };
 
@@ -493,6 +577,24 @@
         };
 
         /**
+         * 선택한 바퀴의 출력(%) 미세 조절
+         */
+        window.adjustSelectedWheelPower = function adjustSelectedWheelPower(delta) {
+            if (!selectedWheelKey) return;
+            const next = Math.max(-50, Math.min(50, wheelState[selectedWheelKey] + delta));
+            wheelState[selectedWheelKey] = next;
+            updateWheelZoomCard(selectedWheelKey);
+            updateExplanation();
+        };
+
+        document.getElementById('wheelPowerSlider').addEventListener('input', (e) => {
+            if (!selectedWheelKey) return;
+            wheelState[selectedWheelKey] = Number(e.target.value);
+            updateWheelZoomCard(selectedWheelKey);
+            updateExplanation();
+        });
+
+        /**
          * 선택한 바퀴 돋보기 정보 업데이트
          */
         function updateWheelZoomCard(key) {
@@ -501,6 +603,8 @@
             const titleEl = document.getElementById('zoomWheelTitle');
             const stateEl = document.getElementById('zoomStateText');
             const forceEl = document.getElementById('zoomForceText');
+            const powerBadge = document.getElementById('zoomPowerBadge');
+            const powerSlider = document.getElementById('wheelPowerSlider');
 
             const names = {
                 FL: '🔍 앞 왼쪽 (FL) 돋보기',
@@ -510,19 +614,22 @@
             };
             titleEl.textContent = names[key];
 
-            const dir = wheelState[key];
-            if (dir === 1) {
-                stateEl.textContent = '⬆️ 앞으로 회전 중';
+            const power = wheelState[key];
+            powerSlider.value = power;
+            powerBadge.textContent = (power > 0 ? `+${power}%` : `${power}%`);
+
+            if (power > 0) {
+                stateEl.textContent = `⬆️ 앞으로 회전 (${power}%)`;
                 stateEl.className = 'font-black text-emerald-700';
                 const diag = (key === 'FL' || key === 'RR') ? '오른쪽 앞(↗)' : '왼쪽 앞(↖)';
-                forceEl.innerHTML = `기울어진 롤러가 바닥을 밀어 <strong>${diag}</strong> 힘을 만들어요!`;
-            } else if (dir === -1) {
-                stateEl.textContent = '⬇️ 뒤로 회전 중';
+                forceEl.innerHTML = `기울어진 롤러가 <strong>${diag}</strong> 방향으로 밀어요!`;
+            } else if (power < 0) {
+                stateEl.textContent = `⬇️ 뒤로 회전 (${Math.abs(power)}%)`;
                 stateEl.className = 'font-black text-rose-700';
                 const diag = (key === 'FL' || key === 'RR') ? '왼쪽 뒤(↙)' : '오른쪽 뒤(↘)';
-                forceEl.innerHTML = `기울어진 롤러가 바닥을 밀어 <strong>${diag}</strong> 힘을 만들어요!`;
+                forceEl.innerHTML = `기울어진 롤러가 <strong>${diag}</strong> 방향으로 밀어요!`;
             } else {
-                stateEl.textContent = '⏹️ 멈춰 있음';
+                stateEl.textContent = '⏹️ 멈춰 있음 (0%)';
                 stateEl.className = 'font-black text-slate-600';
                 forceEl.innerHTML = `바퀴가 돌지 않아 바닥을 미는 힘이 없어요.`;
             }
@@ -542,14 +649,14 @@
 
             zCtx.clearRect(0, 0, w, h);
 
-            const dir = wheelState[selectedWheelKey];
+            const power = wheelState[selectedWheelKey];
+            const dir = Math.sign(power);
+            const ratio = Math.abs(power) / 50;
             const phase = robot.wheelPhases[selectedWheelKey];
-            // X자 롤러 기울기: FL과 RR은 \, FR과 RL은 /
             const rollerTilt = (selectedWheelKey === 'FL' || selectedWheelKey === 'RR') ? 1 : -1;
 
-            // 바퀴 몸체
-            const bw = 38;
-            const bh = 66;
+            const bw = 36;
+            const bh = 62;
             const bx = (w - bw) / 2;
             const by = (h - bh) / 2;
 
@@ -558,7 +665,6 @@
             zCtx.roundRect(bx, by, bw, bh, 8);
             zCtx.fill();
 
-            // 롤러 클리핑
             zCtx.save();
             zCtx.beginPath();
             zCtx.roundRect(bx + 2, by + 2, bw - 4, bh - 4, 6);
@@ -582,25 +688,76 @@
             }
             zCtx.restore();
 
-            // 대각선 힘 화살표 표시 (움직일 때)
             if (dir !== 0) {
                 const fx = (selectedWheelKey === 'FL' || selectedWheelKey === 'RR') ? dir : -dir;
-                const fy = -dir; // 위쪽이 음수
+                const fy = -dir;
                 const cx = w / 2;
                 const cy = h / 2;
-                drawArrow(zCtx, cx, cy, cx + fx * 24, cy + fy * 24, '#f59e0b', 4, 10, true);
+                const len = 10 + ratio * 16;
+                drawArrow(zCtx, cx, cy, cx + fx * len, cy + fy * len, '#f59e0b', 4, 9, true);
             }
         }
 
         /**
-         * 메카넘휠 기구학 계산
+         * 메카넘휠 기구학 계산 (-50 ~ +50 출력을 -1 ~ +1 비율로 정규화)
          */
         function getRobotVelocity() {
-            const { FL, FR, RL, RR } = wheelState;
-            const vy = (FL + FR + RL + RR) / 4;
-            const vx = (FL - FR - RL + RR) / 4;
-            const omega = (FL - FR + RL - RR) / 4;
+            const fl = wheelState.FL / 50;
+            const fr = wheelState.FR / 50;
+            const rl = wheelState.RL / 50;
+            const rr = wheelState.RR / 50;
+            const vy = (fl + fr + rl + rr) / 4;
+            const vx = (fl - fr - rl + rr) / 4;
+            const omega = (fl - fr + rl - rr) / 4;
             return { vx, vy, omega };
+        }
+
+        /**
+         * 쏠림 현상 진단 헬퍼 (어느 바퀴가 약해서 어느 쪽으로 휘는지 분석)
+         */
+        function diagnoseDrift() {
+            const { FL, FR, RL, RR } = wheelState;
+            const absVals = [Math.abs(FL), Math.abs(FR), Math.abs(RL), Math.abs(RR)];
+            const maxVal = Math.max(...absVals);
+            if (maxVal === 0) return null;
+
+            // 4바퀴가 모두 같은 방향 부호(전진/후진 의도)인데 출력 차이가 나는 경우
+            const allPos = FL > 0 && FR > 0 && RL > 0 && RR > 0;
+            const allNeg = FL < 0 && FR < 0 && RL < 0 && RR < 0;
+            if (allPos || allNeg) {
+                const leftAvg = (Math.abs(FL) + Math.abs(RL)) / 2;
+                const rightAvg = (Math.abs(FR) + Math.abs(RR)) / 2;
+                if (Math.abs(leftAvg - rightAvg) >= 5) {
+                    const weakSide = leftAvg < rightAvg ? '왼쪽' : '오른쪽';
+                    const driftDir = (allPos ? weakSide : (weakSide === '왼쪽' ? '오른쪽' : '왼쪽'));
+                    const weakWheels = leftAvg < rightAvg ? ['FL', 'RL'] : ['FR', 'RR'];
+                    const targetWheel = weakWheels.reduce((a, b) => Math.abs(wheelState[a]) < Math.abs(wheelState[b]) ? a : b);
+                    return {
+                        driftDir,
+                        targetWheel,
+                        reason: `쇼핑카트처럼 약한 ${weakSide}(${targetWheel}) 바퀴 쪽으로 휘어지고 있어요!`,
+                        fix: `${targetWheel} 바퀴를 눌러 출력(%)을 ${maxVal}%로 올려보세요!`
+                    };
+                }
+            }
+
+            // 게걸음 의도인데 한쪽 출력이 다른 경우
+            const isRightStrafe = FL > 0 && FR < 0 && RL < 0 && RR > 0;
+            const isLeftStrafe = FL < 0 && FR > 0 && RL > 0 && RR < 0;
+            if (isRightStrafe || isLeftStrafe) {
+                const keys = ['FL', 'FR', 'RL', 'RR'];
+                const minKey = keys.reduce((a, b) => Math.abs(wheelState[a]) < Math.abs(wheelState[b]) ? a : b);
+                if (Math.abs(wheelState[minKey]) < maxVal) {
+                    return {
+                        driftDir: '비스듬한 방향',
+                        targetWheel: minKey,
+                        reason: `게걸음 중 ${minKey} 바퀴 힘이 약해서 앞뒤 힘이 다 사라지지 않고 쏠려요!`,
+                        fix: `${minKey} 바퀴를 눌러 출력(%)을 ${maxVal}%로 맞춰보세요!`
+                    };
+                }
+            }
+
+            return null;
         }
 
         /**
@@ -619,6 +776,7 @@
             } else {
                 badgeText.textContent = currentActionTitle;
                 if (currentActionTitle.includes('정지')) badgeEmoji.textContent = '⏹️';
+                else if (currentActionTitle.includes('쏠림')) badgeEmoji.textContent = '⚠️';
                 else if (currentActionTitle.includes('앞으로')) badgeEmoji.textContent = '⬆️';
                 else if (currentActionTitle.includes('뒤로')) badgeEmoji.textContent = '⬇️';
                 else if (currentActionTitle.includes('게걸음')) badgeEmoji.textContent = '🦀';
@@ -638,37 +796,45 @@
             const s2 = document.getElementById('step2Text');
             const s3 = document.getElementById('step3Text');
 
+            const drift = diagnoseDrift();
             const eps = 0.01;
+
             if (FL === 0 && FR === 0 && RL === 0 && RR === 0) {
                 currentActionTitle = "정지 상태";
-                s1.textContent = "바퀴가 멈춰 있어요";
+                s1.textContent = "바퀴가 멈춰 있어요 (0%)";
                 s2.textContent = "비스듬한 힘이 없어요";
                 s3.textContent = "제자리에 서 있어요";
                 expEl.textContent = "모든 바퀴가 멈춰 있어요. 로봇의 바퀴를 직접 누르거나 오른쪽 버튼을 눌러 움직여 보세요!";
+            } else if (drift) {
+                currentActionTitle = `⚠️ ${drift.driftDir}으로 쏠림!`;
+                s1.textContent = `${drift.targetWheel} 바퀴 힘이 약함!`;
+                s2.textContent = "화살표 길이가 서로 다름";
+                s3.textContent = `${drift.driftDir}으로 휘어짐!`;
+                expEl.innerHTML = `<span class="text-rose-600 font-black">[쏠림 진단]</span> ${drift.reason} 👉 <strong>${drift.fix}</strong>`;
             } else if (Math.abs(vx) < eps && vy > eps && Math.abs(omega) < eps) {
-                currentActionTitle = "앞으로 직진";
-                s1.textContent = "4개 바퀴 모두 앞으로 회전";
-                s2.textContent = "앞 대각선 힘(↖, ↗) 발생";
-                s3.textContent = "옆 힘은 사라지고 앞으로 합체!";
-                expEl.textContent = "4개 바퀴가 모두 앞으로 돌면 좌우로 미는 힘은 서로 부딪혀 사라지고, 앞으로 미는 힘만 합쳐져 똑바로 직진해요!";
+                currentActionTitle = "앞으로 똑바로 직진";
+                s1.textContent = `4개 바퀴 모두 앞으로 (${FL}%)`;
+                s2.textContent = "좌우 힘은 💥 팡! 사라짐";
+                s3.textContent = "앞으로만 힘 합체!";
+                expEl.textContent = "4개 바퀴의 출력이 똑같아서 좌우 힘은 💥 팡! 부딪혀 사라지고, 앞으로 미는 힘만 합쳐져 똑바로 직진해요!";
             } else if (Math.abs(vx) < eps && vy < -eps && Math.abs(omega) < eps) {
-                currentActionTitle = "뒤로 후진";
-                s1.textContent = "4개 바퀴 모두 뒤로 회전";
-                s2.textContent = "뒤 대각선 힘(↙, ↘) 발생";
-                s3.textContent = "옆 힘은 사라지고 뒤로 합체!";
-                expEl.textContent = "4개 바퀴가 모두 뒤로 돌면 좌우 힘은 서로 사라지고, 뒤로 미는 힘만 합쳐져서 똑바로 후진해요!";
+                currentActionTitle = "뒤로 똑바로 후진";
+                s1.textContent = `4개 바퀴 모두 뒤로 (${Math.abs(FL)}%)`;
+                s2.textContent = "좌우 힘은 💥 팡! 사라짐";
+                s3.textContent = "뒤로만 힘 합체!";
+                expEl.textContent = "4개 바퀴가 같은 힘으로 뒤로 돌면 좌우 힘은 💥 팡! 사라지고, 뒤로 미는 힘만 합쳐져서 똑바로 후진해요!";
             } else if (vx > eps && Math.abs(vy) < eps && Math.abs(omega) < eps) {
                 currentActionTitle = "오른쪽 게걸음";
                 s1.textContent = "바깥쪽은 밀고 안쪽은 당김";
-                s2.textContent = "오른쪽 위(↗) + 오른쪽 아래(↘)";
-                s3.textContent = "앞뒤 힘은 사라지고 오른쪽만 남음!";
-                expEl.textContent = "줄다리기처럼 앞뒤로 가려는 힘은 서로 마주 보며 사라지고, 오른쪽으로 미는 힘만 남아서 핸들을 안 꺾고도 옆으로 스르륵 이동해요!";
+                s2.textContent = "앞뒤 힘은 💥 팡! 사라짐";
+                s3.textContent = "오른쪽 힘만 남음!";
+                expEl.textContent = "줄다리기처럼 앞뒤로 가려는 힘은 서로 마주 보며 💥 팡! 사라지고, 오른쪽으로 미는 힘만 남아서 옆으로 스르륵 이동해요!";
             } else if (vx < -eps && Math.abs(vy) < eps && Math.abs(omega) < eps) {
                 currentActionTitle = "왼쪽 게걸음";
                 s1.textContent = "안쪽은 밀고 바깥쪽은 당김";
-                s2.textContent = "왼쪽 위(↖) + 왼쪽 아래(↙)";
-                s3.textContent = "앞뒤 힘은 사라지고 왼쪽만 남음!";
-                expEl.textContent = "앞뒤로 가려는 힘은 서로 부딪혀 사라지고, 왼쪽으로 미는 힘만 합쳐져서 게처럼 옆으로 이동해요!";
+                s2.textContent = "앞뒤 힘은 💥 팡! 사라짐";
+                s3.textContent = "왼쪽 힘만 남음!";
+                expEl.textContent = "앞뒤로 가려는 힘은 서로 부딪혀 💥 팡! 사라지고, 왼쪽으로 미는 힘만 합쳐져서 게처럼 옆으로 이동해요!";
             } else if (Math.abs(vx) < eps && Math.abs(vy) < eps && omega > eps) {
                 currentActionTitle = "시계방향 제자리 회전";
                 s1.textContent = "왼쪽은 앞으로, 오른쪽은 뒤로";
@@ -690,85 +856,102 @@
                 expEl.textContent = `2개의 바퀴만 돌아가면서 비스듬한 롤러 방향으로 힘이 쏠려 ${dirName} 방향으로 미끄러지듯 이동해요!`;
             } else {
                 currentActionTitle = "나만의 조합 움직임";
-                s1.textContent = "바퀴마다 다른 방향으로 회전";
+                s1.textContent = "바퀴마다 다른 출력으로 회전";
                 s2.textContent = "4개의 화살표 힘이 섞임";
                 s3.textContent = "합쳐진 빨간 화살표로 이동!";
-                expEl.textContent = "우와! 나만의 바퀴 조합이에요. 주황색 화살표(각 바퀴 힘)가 합쳐져서 커다란 빨간 화살표 방향으로 움직이고 있어요!";
+                expEl.textContent = "주황색 화살표 길이를 비교해 보세요! 힘이 센 쪽으로 더 많이 당겨져서 커다란 빨간 화살표 방향으로 움직이고 있어요!";
             }
 
-            previewCalloutText.textContent = `[예측] 화살표 방향을 보세요! 로봇이 '${currentActionTitle}'을 하려고 해요!`;
+            previewCalloutText.textContent = `[예측] 화살표 길이와 방향을 보세요! '${currentActionTitle}' 상태예요!`;
             updateStatusBadge();
         }
 
         /**
          * 화살표 그리기 헬퍼 함수
          */
-        function drawArrow(context, fromX, fromY, toX, toY, color, lineWidth = 4, headLen = 13, withOutline = false) {
+        function drawArrow(targetCtx, fromX, fromY, toX, toY, color, lineWidth = 4, headLen = 12, outline = false) {
             const dx = toX - fromX;
             const dy = toY - fromY;
             const len = Math.hypot(dx, dy);
-            if (len < 3) return;
+            if (len < 2) return;
 
             const angle = Math.atan2(dy, dx);
 
-            context.save();
-            context.lineCap = 'round';
-            context.lineJoin = 'round';
+            targetCtx.save();
+            targetCtx.lineCap = 'round';
+            targetCtx.lineJoin = 'round';
 
-            if (withOutline) {
-                context.strokeStyle = '#ffffff';
-                context.lineWidth = lineWidth + 4;
-                context.beginPath();
-                context.moveTo(fromX, fromY);
-                context.lineTo(toX, toY);
-                context.stroke();
+            if (outline) {
+                targetCtx.strokeStyle = '#ffffff';
+                targetCtx.lineWidth = lineWidth + 4;
+                targetCtx.beginPath();
+                targetCtx.moveTo(fromX, fromY);
+                targetCtx.lineTo(toX, toY);
+                targetCtx.stroke();
             }
 
-            context.strokeStyle = color;
-            context.fillStyle = color;
-            context.lineWidth = lineWidth;
+            targetCtx.strokeStyle = color;
+            targetCtx.fillStyle = color;
+            targetCtx.lineWidth = lineWidth;
 
-            context.beginPath();
-            context.moveTo(fromX, fromY);
-            context.lineTo(toX, toY);
-            context.stroke();
+            targetCtx.beginPath();
+            targetCtx.moveTo(fromX, fromY);
+            targetCtx.lineTo(toX, toY);
+            targetCtx.stroke();
 
-            // 화살촉
-            context.beginPath();
-            context.moveTo(toX, toY);
-            context.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
-            context.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
-            context.closePath();
-            context.fill();
-
-            if (withOutline) {
-                context.strokeStyle = '#ffffff';
-                context.lineWidth = 1.5;
-                context.stroke();
+            // 화살촉 그리기
+            targetCtx.beginPath();
+            targetCtx.moveTo(toX, toY);
+            targetCtx.lineTo(
+                toX - headLen * Math.cos(angle - Math.PI / 6),
+                toY - headLen * Math.sin(angle - Math.PI / 6)
+            );
+            targetCtx.lineTo(
+                toX - headLen * Math.cos(angle + Math.PI / 6),
+                toY - headLen * Math.sin(angle + Math.PI / 6)
+            );
+            targetCtx.closePath();
+            if (outline) {
+                targetCtx.strokeStyle = '#ffffff';
+                targetCtx.lineWidth = 3;
+                targetCtx.stroke();
             }
-            context.restore();
+            targetCtx.fill();
+            targetCtx.restore();
         }
 
         /**
-         * 캔버스 배경 격자 그리기
+         * 배경 격자(모눈종이) 그리기
          */
         function drawGrid(w, h) {
+            const step = 36;
             ctx.save();
             ctx.strokeStyle = '#e2e8f0';
             ctx.lineWidth = 1;
-            const step = 36;
-            for (let x = 0; x < w; x += step) {
+
+            for (let x = 0; x <= w; x += step) {
                 ctx.beginPath();
                 ctx.moveTo(x, 0);
                 ctx.lineTo(x, h);
                 ctx.stroke();
             }
-            for (let y = 0; y < h; y += step) {
+            for (let y = 0; y <= h; y += step) {
                 ctx.beginPath();
                 ctx.moveTo(0, y);
                 ctx.lineTo(w, y);
                 ctx.stroke();
             }
+
+            // 중앙 기준선
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(w / 2, 0);
+            ctx.lineTo(w / 2, h);
+            ctx.moveTo(0, h / 2);
+            ctx.lineTo(w, h / 2);
+            ctx.stroke();
             ctx.restore();
         }
 
@@ -778,6 +961,44 @@
         function drawRobot() {
             const showVectors = toggleVectorsCheckbox.checked;
             const { vx, vy, omega } = getRobotVelocity();
+
+            // 쏠림 수리 미션 목표 깃발 그리기
+            if (missionTarget) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(225, 29, 72, 0.35)';
+                ctx.setLineDash([6, 6]);
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                const rect = container.getBoundingClientRect();
+                if (missionTarget.type === 'forward') {
+                    ctx.moveTo(rect.width / 2, rect.height - 95);
+                    ctx.lineTo(missionTarget.x, missionTarget.y);
+                } else {
+                    ctx.moveTo(110, rect.height / 2);
+                    ctx.lineTo(missionTarget.x, missionTarget.y);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 목표 지점 원 및 깃발
+                ctx.fillStyle = '#ffe4e6';
+                ctx.strokeStyle = '#e11d48';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(missionTarget.x, missionTarget.y, 26, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '22px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🎯', missionTarget.x, missionTarget.y);
+
+                ctx.fillStyle = '#be123c';
+                ctx.font = '900 11px "Noto Sans KR", sans-serif';
+                ctx.fillText('목표 지점', missionTarget.x, missionTarget.y + 36);
+                ctx.restore();
+            }
 
             // 이동 궤적(발자국 점) 그리기
             for (let i = 0; i < trailPoints.length; i++) {
@@ -816,7 +1037,8 @@
 
             // 바퀴 그리기
             wheels.forEach(w => {
-                const dir = wheelState[w.key];
+                const power = wheelState[w.key];
+                const dir = Math.sign(power);
                 const phase = robot.wheelPhases[w.key];
                 const ww = robot.wheelWidth;
                 const wh = robot.wheelHeight;
@@ -863,12 +1085,18 @@
                 }
                 ctx.restore();
 
-                // 바퀴 이름 라벨 (FL, FR, RL, RR)
-                ctx.fillStyle = '#334155';
-                ctx.font = 'bold 11px "Noto Sans KR", sans-serif';
+                // 바퀴 이름 및 출력(%) 배지 표시
+                const labelOffsetX = w.x < 0 ? -36 : 36;
+                ctx.fillStyle = '#1e293b';
+                ctx.font = '900 11px "Noto Sans KR", sans-serif';
                 ctx.textAlign = 'center';
-                const labelOffsetX = w.x < 0 ? -24 : 24;
-                ctx.fillText(w.key, labelOffsetX, 4);
+                ctx.fillText(w.key, labelOffsetX, -3);
+
+                // 출력(%) 숫자 표시 (힘이 약하면 빨간색으로 강조)
+                const isWeak = power !== 0 && Math.abs(power) < 50;
+                ctx.fillStyle = isWeak ? '#e11d48' : (power > 0 ? '#059669' : (power < 0 ? '#be123c' : '#64748b'));
+                ctx.font = '900 11px "Noto Sans KR", sans-serif';
+                ctx.fillText(`${power > 0 ? '+' : ''}${power}%`, labelOffsetX, 11);
 
                 ctx.restore();
             });
@@ -902,24 +1130,24 @@
             ctx.textAlign = 'center';
             ctx.fillText('앞 (FRONT)', 0, -hh + 34);
 
-            // 4. 큰 힘 화살표 시각화
+            // 4. 큰 힘 화살표 & 힘 분해/상쇄 시각화
             if (showVectors) {
-                // 각 바퀴가 만들어내는 대각선 힘 화살표 (주황색) + 가로/세로 분해 점선
                 wheels.forEach(w => {
-                    const dir = wheelState[w.key];
-                    if (dir === 0) return;
+                    const power = wheelState[w.key];
+                    if (power === 0) return;
 
-                    const fx = (w.key === 'FL' || w.key === 'RR') ? dir : -dir;
-                    const fy = -dir; // 위쪽이 음수
+                    const ratio = power / 50; // -1.0 ~ +1.0 (출력 크기에 따라 화살표 길이 비례)
+                    const fx = ((w.key === 'FL' || w.key === 'RR') ? 1 : -1) * ratio;
+                    const fy = -ratio; // 위쪽이 음수
 
-                    const arrowLen = 46;
-                    const endX = w.x + fx * arrowLen;
-                    const endY = w.y + fy * arrowLen;
+                    const baseLen = 48;
+                    const endX = w.x + fx * baseLen;
+                    const endY = w.y + fy * baseLen;
 
                     // 가로·세로 분해 보조선 (점선)
                     ctx.save();
                     ctx.setLineDash([4, 4]);
-                    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+                    ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
                     ctx.moveTo(w.x, w.y);
@@ -928,36 +1156,55 @@
                     ctx.stroke();
                     ctx.restore();
 
-                    // 대각선 힘 화살표
+                    // 대각선 힘 화살표 (출력 %에 비례한 길이)
                     drawArrow(ctx, w.x, w.y, endX, endY, '#f59e0b', 5, 13, true);
                 });
+
+                // 힘 상쇄(💥 팡!) 표시: 직진/후진 시 좌우 상쇄, 게걸음 시 앞뒤 상쇄
+                const { FL, FR, RL, RR } = wheelState;
+                if (FL !== 0 && FR !== 0 && RL !== 0 && RR !== 0) {
+                    const sameSignAll = (FL > 0 && FR > 0 && RL > 0 && RR > 0) || (FL < 0 && FR < 0 && RL < 0 && RR < 0);
+                    const strafeSign = (FL > 0 && FR < 0 && RL < 0 && RR > 0) || (FL < 0 && FR > 0 && RL > 0 && RR < 0);
+
+                    ctx.font = '15px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    if (sameSignAll) {
+                        // 앞바퀴끼리, 뒷바퀴끼리 좌우 힘 상쇄
+                        ctx.fillText('💥', 0, -hh + 28);
+                        ctx.fillText('💥', 0, hh - 28);
+                    } else if (strafeSign) {
+                        // 왼쪽 바퀴끼리, 오른쪽 바퀴끼리 앞뒤 힘 상쇄
+                        ctx.fillText('💥', -hw - 14, 0);
+                        ctx.fillText('💥', hw + 14, 0);
+                    }
+                }
 
                 // 최종 합쳐진 이동 방향 화살표 (빨간색)
                 const netLen = Math.hypot(vx, vy);
                 if (netLen > 0.05) {
-                    const maxArrow = 82;
+                    const maxArrow = 86;
                     const toX = vx * maxArrow;
                     const toY = -vy * maxArrow;
                     drawArrow(ctx, 0, 0, toX, toY, '#e11d48', 8, 18, true);
                 }
 
-                // 제자리 회전 화살표 (보라색 원호)
-                if (Math.abs(omega) > 0.05) {
+                // 회전 화살표 (보라색 원호 - 쏠림으로 인해 살짝 회전할 때도 표시!)
+                if (Math.abs(omega) > 0.02) {
                     ctx.save();
                     const r = 34;
                     ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 9;
+                    ctx.lineWidth = 8;
                     ctx.beginPath();
                     ctx.arc(0, 8, r, -Math.PI * 0.8, Math.PI * 0.3);
                     ctx.stroke();
 
                     ctx.strokeStyle = '#7c3aed';
-                    ctx.lineWidth = 5;
+                    ctx.lineWidth = 4.5;
                     ctx.beginPath();
                     ctx.arc(0, 8, r, -Math.PI * 0.8, Math.PI * 0.3);
                     ctx.stroke();
 
-                    // 회전 화살촉
                     const tipAngle = omega > 0 ? Math.PI * 0.3 : -Math.PI * 0.8;
                     const tipX = Math.cos(tipAngle) * r;
                     const tipY = 8 + Math.sin(tipAngle) * r;
@@ -969,8 +1216,8 @@
                         tipX,
                         tipY,
                         '#7c3aed',
-                        5,
-                        13,
+                        4.5,
+                        12,
                         true
                     );
                     ctx.restore();
@@ -1006,11 +1253,10 @@
             ];
 
             for (const w of wheels) {
-                // 터치하기 쉽도록 여유 히트박스 적용
-                if (Math.abs(localX - w.x) <= 24 && Math.abs(localY - w.y) <= 34) {
-                    // 순환: 정지(0) -> 앞으로(1) -> 뒤로(-1) -> 정지(0)
+                if (Math.abs(localX - w.x) <= 28 && Math.abs(localY - w.y) <= 36) {
+                    // 순환: 정지(0) -> 앞으로(+50) -> 뒤로(-50) -> 정지(0)
                     const current = wheelState[w.key];
-                    wheelState[w.key] = current === 0 ? 1 : (current === 1 ? -1 : 0);
+                    wheelState[w.key] = current === 0 ? 50 : (current > 0 ? -50 : 0);
 
                     updateWheelZoomCard(w.key);
                     updateExplanation();
@@ -1067,9 +1313,9 @@
                 const speed = Number(speedSlider.value);
                 const wheelAnimSpeed = speed * 0.7;
 
-                // 화살표 관찰 중에도 바퀴는 제자리에서 돌아가며 원리를 보여줌
+                // 화살표 관찰 중에도 바퀴는 출력(%) 비율 속도로 회전하며 원리를 보여줌
                 ['FL', 'FR', 'RL', 'RR'].forEach(k => {
-                    robot.wheelPhases[k] -= wheelState[k] * wheelAnimSpeed * dt;
+                    robot.wheelPhases[k] -= (wheelState[k] / 50) * wheelAnimSpeed * dt;
                 });
 
                 // 실제 차체 이동은 화살표 관찰이 끝난 뒤에 시작
@@ -1086,6 +1332,15 @@
 
                     robot.x += worldVx * speed * dt;
                     robot.y += worldVy * speed * dt;
+
+                    // 쏠림 수리 미션 목표 도달 판정
+                    if (missionTarget && Math.hypot(robot.x - missionTarget.x, robot.y - missionTarget.y) < 34) {
+                        const expEl = document.getElementById('explanationText');
+                        expEl.innerHTML = `<span class="text-emerald-600 font-black">🎉 미션 성공!</span> 약했던 바퀴 출력을 정확히 맞춰서 목표 지점(🎯)에 똑바로 도착했어요!`;
+                        currentActionTitle = "🎉 미션 성공!";
+                        updateStatusBadge();
+                        missionTarget = null;
+                    }
 
                     // 화면 밖으로 나가면 반대편으로 부드럽게 등장
                     const margin = 75;
